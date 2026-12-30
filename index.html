@@ -59,20 +59,18 @@ $('send').onclick=async()=>{
  localStorage.setItem('gekiHostToken',t);
  $('send').disabled=true;$('copy').style.display='none';msg.textContent='Preparando envio...';
  try{
-  const headers={Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-  const rel=await fetch('https://api.github.com/repos/hyu-geki/GEKI-Host/releases/tags/v1',{headers});
-  if(!rel.ok)throw new Error('Não consegui abrir o espaço de vídeos. Confira a chave.');
-  const release=await rel.json();
-  const safe=f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-');
-  const name=Date.now()+'-'+safe;
-  const url=release.upload_url.replace('{?name,label}','')+'?name='+encodeURIComponent(name);
   await new Promise((resolve,reject)=>{
-   const xhr=new XMLHttpRequest();xhr.open('POST',url);
-   Object.entries(headers).forEach(([k,v])=>xhr.setRequestHeader(k,v));
+   const xhr=new XMLHttpRequest();
+   xhr.open('POST','https://geki-host-production.up.railway.app/upload');
    xhr.setRequestHeader('Content-Type','video/mp4');
+   xhr.setRequestHeader('X-Token',t);
+   xhr.setRequestHeader('X-Filename',encodeURIComponent(f.name));
    $('bar').style.display='block';
    xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$('fill').style.width=p+'%';msg.textContent='Enviando... '+p+'%'}};
-   xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){const data=JSON.parse(xhr.responseText);finalLink=data.browser_download_url;resolve()}else reject(new Error('O GitHub recusou o envio ('+xhr.status+'). Confira a chave e tente de novo.'))};
+   xhr.onload=()=>{try{const data=JSON.parse(xhr.responseText);
+     if(xhr.status>=200&&xhr.status<300&&data.link){finalLink=data.link;resolve()}
+     else reject(new Error(data.error||'O envio foi recusado. Tente de novo.'));
+    }catch(e){reject(new Error('Resposta estranha do servidor. Tente de novo.'))}};
    xhr.onerror=()=>reject(new Error('A conexão caiu durante o envio. Tente de novo.'));
    xhr.send(f);
   });
