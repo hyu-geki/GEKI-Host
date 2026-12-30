@@ -32,9 +32,6 @@ footer{text-align:center;padding:20px;color:#666;font-size:13px;border-top:1px s
 <p class="sub">Hospede um MP4 de até 300 MB e receba o link direto.</p>
 <div class="drop" id="drop"><strong>Toque para escolher o MP4</strong><small id="fileName">ou arraste o arquivo aqui</small></div>
 <input type="file" id="file" accept="video/mp4,.mp4">
-<label for="token">Chave do dono (GitHub)</label>
-<input type="password" id="token" placeholder="Cole sua chave aqui" autocomplete="off">
-<p class="hint">A chave fica salva só neste aparelho. Nunca mande ela no chat. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Criar chave no GitHub</a> — escolha só o repositório GEKI-Host e permissão Contents: Read and write.</p>
 <button id="send">Enviar vídeo</button>
 <div class="bar" id="bar"><i id="fill"></i></div>
 <p id="msg"></p>
@@ -42,8 +39,7 @@ footer{text-align:center;padding:20px;color:#666;font-size:13px;border-top:1px s
 </section></main>
 <footer>© 2026 GEKI Host — Todos os direitos reservados</footer>
 <script>
-const $=id=>document.getElementById(id),file=$('file'),drop=$('drop'),token=$('token'),msg=$('msg');
-token.value=localStorage.getItem('gekiHostToken')||'';
+const $=id=>document.getElementById(id),file=$('file'),drop=$('drop'),msg=$('msg');
 drop.onclick=()=>file.click();
 ['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('over',e==='dragover');if(e==='drop'&&ev.dataTransfer.files[0]){file.files=ev.dataTransfer.files;show()}}));
 file.onchange=show;
@@ -51,19 +47,16 @@ function show(){if(file.files[0])$('fileName').textContent=file.files[0].name+' 
 let finalLink='';
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(finalLink);$('copy').textContent='Link copiado ✓'};
 $('send').onclick=async()=>{
- const f=file.files[0],t=token.value.trim();
+ const f=file.files[0];
  if(!f)return msg.textContent='Escolha um vídeo MP4 primeiro.';
  if(!f.name.toLowerCase().endsWith('.mp4'))return msg.textContent='Só aceita MP4.';
  if(f.size>300*1048576)return msg.textContent='Passou de 300 MB.';
- if(!t)return msg.textContent='Cole a chave do dono para enviar.';
- localStorage.setItem('gekiHostToken',t);
  $('send').disabled=true;$('copy').style.display='none';msg.textContent='Preparando envio...';
  try{
   await new Promise((resolve,reject)=>{
    const xhr=new XMLHttpRequest();
    xhr.open('POST','https://geki-host-production.up.railway.app/upload');
    xhr.setRequestHeader('Content-Type','video/mp4');
-   xhr.setRequestHeader('X-Token',t);
    xhr.setRequestHeader('X-Filename',encodeURIComponent(f.name));
    $('bar').style.display='block';
    xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$('fill').style.width=p+'%';msg.textContent='Enviando... '+p+'%'}};
