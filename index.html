@@ -1,3 +1,87 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GEKI Host</title>
-<style>body{margin:0;background:#000;color:#fff;font-family:Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh}header{padding:20px;text-align:center}h1{font-size:28px;letter-spacing:2px}main{flex:1;display:flex;align-items:center;justify-content:center;padding:20px}.box{border:1px solid #333;border-radius:16px;padding:32px;text-align:center;max-width:520px;width:100%}button{background:#7c3aed;color:#fff;border:0;padding:14px 28px;border-radius:999px;font-size:16px}footer{text-align:center;padding:20px;color:#888;font-size:13px}</style></head>
-<body><header><h1>GEKI Host</h1></header><main><div class="box"><p>Enviar vídeo MP4 até 300 MB</p><input type="file" accept="video/mp4"><br><br><button>Enviar</button><p id="msg"></p></div></main><footer>© 2026 Todos os direitos reservados</footer></body></html>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GEKI Host</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#fff;font-family:Inter,Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid #1c1c1c}
+.logo{width:34px;height:34px;border-radius:9px;background:#7c3aed;display:grid;place-items:center;font-weight:800;font-size:19px}
+header b{letter-spacing:.14em;font-size:15px}header span{color:#888;font-size:13px}
+main{flex:1;display:grid;place-items:center;padding:28px 18px}
+.card{width:min(560px,100%);border:1px solid #222;border-radius:20px;padding:30px;background:#070707}
+h1{font-size:26px;margin:0 0 8px}.sub{color:#999;margin:0 0 24px;line-height:1.5}
+.drop{border:1.5px dashed #333;border-radius:16px;padding:34px 18px;text-align:center;cursor:pointer;transition:.2s}
+.drop:hover,.drop.over{border-color:#7c3aed;background:#0d0718}.drop strong{display:block;font-size:17px;margin-bottom:6px}.drop small{color:#888}
+input[type=file]{display:none}label{font-size:13px;color:#aaa;display:block;margin:20px 0 8px}
+input[type=password]{width:100%;background:#000;border:1px solid #2a2a2a;color:#fff;border-radius:12px;padding:13px 14px;outline:none}
+input[type=password]:focus{border-color:#7c3aed}.hint{font-size:12px;color:#777;line-height:1.5;margin-top:8px}.hint a{color:#a78bfa}
+button{width:100%;margin-top:22px;background:#7c3aed;color:#fff;border:0;border-radius:999px;padding:15px;font-size:16px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}
+.bar{height:8px;background:#1c1c1c;border-radius:99px;overflow:hidden;margin-top:20px;display:none}.bar i{display:block;height:100%;width:0;background:#7c3aed;transition:width .2s}
+#msg{margin-top:16px;color:#bbb;line-height:1.5;word-break:break-all}#msg a{color:#a78bfa}
+.copy{display:none;background:#171717;border:1px solid #2a2a2a}
+footer{text-align:center;padding:20px;color:#666;font-size:13px;border-top:1px solid #141414}
+</style>
+</head>
+<body>
+<header><div class="logo">G</div><b>GEKI HOST</b><span>vídeos MP4</span></header>
+<main><section class="card">
+<h1>Enviar vídeo</h1>
+<p class="sub">Hospede um MP4 de até 300 MB e receba o link direto.</p>
+<div class="drop" id="drop"><strong>Toque para escolher o MP4</strong><small id="fileName">ou arraste o arquivo aqui</small></div>
+<input type="file" id="file" accept="video/mp4,.mp4">
+<label for="token">Chave do dono (GitHub)</label>
+<input type="password" id="token" placeholder="Cole sua chave aqui" autocomplete="off">
+<p class="hint">A chave fica salva só neste aparelho. Nunca mande ela no chat. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Criar chave no GitHub</a> — escolha só o repositório GEKI-Host e permissão Contents: Read and write.</p>
+<button id="send">Enviar vídeo</button>
+<div class="bar" id="bar"><i id="fill"></i></div>
+<p id="msg"></p>
+<button class="copy" id="copy">Copiar link</button>
+</section></main>
+<footer>© 2026 GEKI Host — Todos os direitos reservados</footer>
+<script>
+const $=id=>document.getElementById(id),file=$('file'),drop=$('drop'),token=$('token'),msg=$('msg');
+token.value=localStorage.getItem('gekiHostToken')||'';
+drop.onclick=()=>file.click();
+['dragover','dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.toggle('over',e==='dragover');if(e==='drop'&&ev.dataTransfer.files[0]){file.files=ev.dataTransfer.files;show()}}));
+file.onchange=show;
+function show(){if(file.files[0])$('fileName').textContent=file.files[0].name+' · '+(file.files[0].size/1048576).toFixed(1)+' MB'}
+let finalLink='';
+$('copy').onclick=async()=>{await navigator.clipboard.writeText(finalLink);$('copy').textContent='Link copiado ✓'};
+$('send').onclick=async()=>{
+ const f=file.files[0],t=token.value.trim();
+ if(!f)return msg.textContent='Escolha um vídeo MP4 primeiro.';
+ if(!f.name.toLowerCase().endsWith('.mp4'))return msg.textContent='Só aceita MP4.';
+ if(f.size>300*1048576)return msg.textContent='Passou de 300 MB.';
+ if(!t)return msg.textContent='Cole a chave do dono para enviar.';
+ localStorage.setItem('gekiHostToken',t);
+ $('send').disabled=true;$('copy').style.display='none';msg.textContent='Preparando envio...';
+ try{
+  const headers={Authorization:'Bearer '+t,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  const rel=await fetch('https://api.github.com/repos/hyu-geki/GEKI-Host/releases/tags/v1',{headers});
+  if(!rel.ok)throw new Error('Não consegui abrir o espaço de vídeos. Confira a chave.');
+  const release=await rel.json();
+  const safe=f.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-zA-Z0-9._-]+/g,'-');
+  const name=Date.now()+'-'+safe;
+  const url=release.upload_url.replace('{?name,label}','')+'?name='+encodeURIComponent(name);
+  await new Promise((resolve,reject)=>{
+   const xhr=new XMLHttpRequest();xhr.open('POST',url);
+   Object.entries(headers).forEach(([k,v])=>xhr.setRequestHeader(k,v));
+   xhr.setRequestHeader('Content-Type','video/mp4');
+   $('bar').style.display='block';
+   xhr.upload.onprogress=e=>{if(e.lengthComputable){const p=Math.round(e.loaded/e.total*100);$('fill').style.width=p+'%';msg.textContent='Enviando... '+p+'%'}};
+   xhr.onload=()=>{if(xhr.status>=200&&xhr.status<300){const data=JSON.parse(xhr.responseText);finalLink=data.browser_download_url;resolve()}else reject(new Error('O GitHub recusou o envio ('+xhr.status+'). Confira a chave e tente de novo.'))};
+   xhr.onerror=()=>reject(new Error('A conexão caiu durante o envio. Tente de novo.'));
+   xhr.send(f);
+  });
+  $('fill').style.width='100%';
+  msg.innerHTML='Pronto ✓<br><a href="'+finalLink+'" target="_blank" rel="noopener">'+finalLink+'</a>';
+  $('copy').style.display='block';$('copy').textContent='Copiar link';
+ }catch(e){msg.textContent=e.message}
+ $('send').disabled=false;
+};
+</script>
+</body>
+</html>
