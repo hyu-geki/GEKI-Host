@@ -29,7 +29,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .features div{flex:1;padding:0 8px;color:#9a9a9a;font-size:14px}
 .features div+div{border-left:1px solid #1c1c1c}
 .features svg{display:block;margin:0 auto 9px}
-.sticker{width:min(560px,100%);margin-top:34px;border:1px solid #1e1e1e;border-radius:24px;padding:28px 26px;background:#050505;text-align:center}
+.sticker{display:none;width:min(560px,100%);margin-top:34px;border:1px solid #1e1e1e;border-radius:24px;padding:28px 26px;background:#050505;text-align:center}
 .sticker img{width:min(240px,70%);border-radius:18px;background:#fff}
 .sticker h2{font-size:22px;margin:18px 0 10px}
 .sticker p{color:#9a9a9a;line-height:1.6;margin:0 auto 14px;max-width:430px}
@@ -60,7 +60,7 @@ footer{text-align:center;padding:24px 18px;color:#777;font-size:13.5px}
 <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.5 1.5"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7L12.5 18.5"/></svg>Link direto</div>
 <div><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#a78bfa" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z"/><path d="m9 12 2 2 4-4"/></svg>Sem cadastro</div>
 </section>
-<section class="sticker">
+<section class="sticker" id="sticker">
 <img src="mascote.webp" alt="Geki-chan, mascote do GEKI Host">
 <h2>Adesivo da mascote Geki-chan</h2>
 <p>Um adesivo brilhante com recorte especial, as bordas contornam a personagem, da Geki-chan, mascote do GEKI Host! Perfeito para colar no seu laptop, na capa do celular ou em qualquer outro lugar que você imaginar.</p>
@@ -78,7 +78,7 @@ file.onchange=show;
 function show(){if(file.files[0])$('fileName').textContent=file.files[0].name+' · '+(file.files[0].size/1048576).toFixed(1)+' MB'}
 let finalLink='';
 $('copy').onclick=async()=>{await navigator.clipboard.writeText(finalLink);$('copy').textContent='Link copiado ✓'};
-$('support').onclick=()=>{msg.textContent='A página de apoio está chegando 💚 Obrigado por querer ajudar o GEKI Host a ficar no ar.'};
+$('support').onclick=()=>{const s=$('sticker');const open=s.style.display!=='block';s.style.display=open?'block':'none';if(open)s.scrollIntoView({behavior:'smooth',block:'start'})};
 $('send').onclick=async()=>{
  const f=file.files[0];
  if(!f)return msg.textContent='Escolha um vídeo MP4 primeiro.';
